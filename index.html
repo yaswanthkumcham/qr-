@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic QR Code Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+        }
+        
+        .output-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+            font-size: 1.1rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6a11cb;
+        }
+        
+        input[type="text"], input[type="color"], select {
+            width: 100%;
+            padding: 15px 15px 15px 50px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+            outline: none;
+        }
+        
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .color-picker input {
+            padding: 5px;
+            height: 50px;
+            width: 70px;
+            cursor: pointer;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(106, 17, 203, 0.3);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .download-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .download-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+        }
+        
+        .download-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .qrcode-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            transition: all 0.3s;
+        }
+        
+        .qrcode-container:hover {
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #qrcode canvas {
+            border-radius: 10px;
+            transition: transform 0.5s;
+        }
+        
+        #qrcode canvas:hover {
+            transform: scale(1.05);
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .empty-state p {
+            font-size: 1.2rem;
+        }
+        
+        .qr-details {
+            width: 100%;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .qr-details h3 {
+            margin-bottom: 10px;
+            color: #444;
+        }
+        
+        .qr-details p {
+            word-break: break-all;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s;
+            z-index: 100;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(106, 17, 203, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(106, 17, 203, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-qrcode"></i> yaswanth</h1>
+            <h1><i class="fas fa-qrcode"></i> Dynamic QR Code Generator</h1>
+            <p>Create custom QR codes for URLs, text, and more with style</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="url"><i class="fas fa-link"></i> Enter URL or Text</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-globe"></i>
+                        <input type="text" id="url" placeholder="https://example.com or any text">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="size"><i class="fas fa-expand-alt"></i> QR Code Size</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-ruler-combined"></i>
+                        <select id="size">
+                            <option value="200">Small (200x200)</option>
+                            <option value="300" selected>Medium (300x300)</option>
+                            <option value="400">Large (400x400)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fas fa-palette"></i> Custom Colors</label>
+                    <div class="color-picker">
+                        <div>
+                            <label for="color">Foreground</label>
+                            <input type="color" id="color" value="#000000">
+                        </div>
+                        <div>
+                            <label for="bgColor">Background</label>
+                            <input type="color" id="bgColor" value="#ffffff">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="generate-btn pulse" onclick="generateQR()">
+                        <i class="fas fa-bolt"></i> Generate QR Code
+                    </button>
+                    <button class="download-btn" id="downloadBtn" onclick="downloadQR()" disabled>
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <div class="qrcode-container">
+                    <div id="qrcode" class="empty-state">
+                        <i class="fas fa-qrcode"></i>
+                        <p>Your QR code will appear here</p>
+                    </div>
+                </div>
+                
+                <div class="qr-details" id="qrDetails" style="display: none;">
+                    <h3><i class="fas fa-info-circle"></i> QR Code Details</h3>
+                    <p id="qrText">URL: </p>
+                    <p id="qrSize">Size: </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Made with <i class="fas fa-heart" style="color: #e74c3c;"></i> | Dynamic QR Code Generated by yaswanth &copy; 2025</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> QR Code generated successfully!
+    </div>
+
+    <script>
+        let currentQRCode = null;
+        let qrData = null;
+        
+        function generateQR() {
+            const urlInput = document.getElementById('url');
+            const sizeSelect = document.getElementById('size');
+            const colorInput = document.getElementById('color');
+            const bgColorInput = document.getElementById('bgColor');
+            const qrcodeDiv = document.getElementById('qrcode');
+            const qrDetails = document.getElementById('qrDetails');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const qrText = document.getElementById('qrText');
+            const qrSize = document.getElementById('qrSize');
+            
+            let url = urlInput.value.trim();
+            
+            if (url === "") {
+                showNotification("Please enter a URL or text", "error");
+                urlInput.focus();
+                return;
+            }
+            
+            // Add https:// if no protocol is specified for URLs
+            if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('www.')) {
+                // It's already a URL
+            } else if (url.includes('.') && !url.includes(' ')) {
+                url = 'https://' + url;
+            }
+            
+            // Clear previous QR code
+            qrcodeDiv.innerHTML = "";
+            
+            // Create new QR code
+            try {
+                currentQRCode = new QRCode(qrcodeDiv, {
+                    text: url,
+                    width: parseInt(sizeSelect.value),
+                    height: parseInt(sizeSelect.value),
+                    colorDark: colorInput.value,
+                    colorLight: bgColorInput.value,
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                // Show details
+                qrText.textContent = `Content: ${url.length > 50 ? url.substring(0, 50) + '...' : url}`;
+                qrSize.textContent = `Size: ${sizeSelect.value} × ${sizeSelect.value} pixels`;
+                qrDetails.style.display = 'block';
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+                qrData = url;
+                
+                // Show success notification
+                showNotification("QR Code generated successfully!", "success");
+                
+                // Add animation to the QR code
+                setTimeout(() => {
+                    const qrCanvas = qrcodeDiv.querySelector('canvas');
+                    if (qrCanvas) {
+                        qrCanvas.style.transform = 'scale(1)';
+                        setTimeout(() => {
+                            qrCanvas.style.transform = 'scale(1.05)';
+                            setTimeout(() => {
+                                qrCanvas.style.transform = 'scale(1)';
+                            }, 300);
+                        }, 100);
+                    }
+                }, 100);
+                
+            } catch (error) {
+                console.error("Error generating QR code:", error);
+                showNotification("Error generating QR code. Please try again.", "error");
+            }
+        }
+        
+        function downloadQR() {
+            if (!currentQRCode) {
+                showNotification("No QR code to download", "error");
+                return;
+            }
+            
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                showNotification("QR code canvas not found", "error");
+                return;
+            }
+            
+            // Create a temporary link element
+            const link = document.createElement('a');
+            link.download = `qr-code-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification("QR Code downloaded successfully!", "success");
+        }
+        
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            
+            // Set notification content
+            notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+            
+            // Set color based on type
+            notification.style.backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Allow generating QR code with Enter key
+        document.getElementById('url').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateQR();
+            }
+        });
+        
+        // Generate a sample QR code on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('url').value = 'https://github.com';
+            setTimeout(generateQR, 500);
+        });
+    </script>
+</body>
+</html>
